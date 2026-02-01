@@ -34,8 +34,29 @@ def train_nn(
     #######################################################################
     # Oppgave 4.3: Start
     #######################################################################
+    def objective_fn(params, ic_batch):
+        l_data = data_loss(params, sensor_data, cfg)
+        l_ic = ic_loss(params, ic_batch, cfg)
+        total = cfg.lambda_data * l_data + cfg.lambda_ic * l_ic
+        return total, (l_data, l_ic)
 
-    # Update the nn_params and losses dictionary
+    value_and_grad_fn = jax.value_and_grad(objective_fn, has_aux=True)
+
+    @jit
+    def step(params, opt_state, ic_batch):
+        (total, (l_data, l_ic)), grads = value_and_grad_fn(params, ic_batch)
+        params, opt_state = adam_step(params, grads, opt_state, lr=cfg.learning_rate)
+        return params, opt_state, total, l_data, l_ic
+
+    for j in tqdm(range(cfg.num_epochs), desc="Training NN"):
+        ic_epoch, key = sample_ic(key, cfg)
+
+        nn_params, adam_state, total, l_data, l_ic = step(
+            nn_params, adam_state, ic_epoch
+        )
+        losses["total"].append(total)
+        losses["data"].append(l_data)
+        losses["ic"].append(l_ic)
 
     #######################################################################
     # Oppgave 4.3: Slutt
