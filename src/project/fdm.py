@@ -33,8 +33,18 @@ def solve_heat_equation(
     # Oppgave 3.2: Start
     #######################################################################
 
-    # Placeholder initialization — replace this with your implementation
+    # Initialize temperature with initial condition
     T = np.zeros((cfg.nt, cfg.nx, cfg.ny))
+    T[0, :, :] = cfg.T_outside
+
+    # Build system matrix once (constant coefficients)
+    A = _build_matrix(cfg, dx, dy, dt)
+
+    # Implicit Euler time stepping
+    for n in range(cfg.nt - 1):
+        rhs = _build_rhs(cfg, T[n], X, Y, dx, dy, dt, t[n + 1])
+        T_next = np.linalg.solve(A, rhs)
+        T[n + 1, :, :] = T_next.reshape(cfg.nx, cfg.ny)
 
     #######################################################################
     # Oppgave 3.2: Slutt

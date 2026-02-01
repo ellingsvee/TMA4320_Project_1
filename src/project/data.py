@@ -25,8 +25,9 @@ def generate_training_data(
     # Oppgave 3.3: Start
     #######################################################################
 
-    # Placeholder initialization — replace this with your implementation
-    x, y, t, T_fdm, sensor_data = None, None, None, None, None
+    # Solve heat equation and sample sensor measurements
+    x, y, t, T_fdm = solve_heat_equation(cfg)
+    sensor_data = _generate_sensor_data(x, y, t, T_fdm, cfg)
 
     #######################################################################
     # Oppgave 3.3: Slutt
