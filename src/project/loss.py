@@ -32,7 +32,8 @@ def data_loss(
     #######################################################################
 
     # Placeholder initialization — replace this with your implementation
-    data_loss_val = None
+    T_pred = forward(nn_params, x, y, t, cfg)
+    data_loss_val = jnp.mean((T_pred - T_true) ** 2)
 
     #######################################################################
     # Oppgave 4.2: Slutt (se også ic_loss)
@@ -62,11 +63,15 @@ def ic_loss(
     # Oppgave 4.2: Start
     #######################################################################
 
-    # Placeholder initialization — replace this with your implementation
-    ic_loss_val = None
+    t0 = jnp.zeros_like(x)
+    T_pred0 = forward(nn_params,x,y,t0,cfg)
+    ic_loss_val = jnp.mean((T_pred0-cfg.T_outside)**2)
+
+    
 
     #######################################################################
     # Oppgave 4.2: Slutt (se også data_loss)
+    
     #######################################################################
 
     return ic_loss_val
