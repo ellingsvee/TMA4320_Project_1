@@ -44,8 +44,40 @@ def init_pinn_params(cfg: Config, seed: int | None = None):
     # Oppgave 5.1: Start
     #######################################################################
 
-    # Placeholder initialization — replace this with your implementation
-    pinn_params = {}
+    nn_params = init_nn_params(cfg, key=nn_key)
+
+    # Log-initialisering rundt cfg-verdier (positivitet via exp senere)
+    eps = 1e-8
+    alpha0 = float(cfg.alpha)
+    k0 = float(cfg.k)
+    h0 = float(cfg.h)
+
+    # power kan ha ulikt navn i Config
+    if hasattr(cfg, "power"):
+        p0 = float(cfg.power)
+    elif hasattr(cfg, "P"):
+        p0 = float(cfg.P)
+    elif hasattr(cfg, "source_power"):
+        p0 = float(cfg.source_power)
+    else:
+        p0 = 1.0
+
+    # Keys per scalar
+    k_alpha, k_k, k_h, k_p = jax.random.split(scalars_key, 4)
+
+    # IMPORTANT: shape (1,) som testen krever
+    log_alpha = jnp.log(jnp.array(max(alpha0, eps))) + 0.01 * jax.random.normal(k_alpha, (1,))
+    log_k     = jnp.log(jnp.array(max(k0, eps)))     + 0.01 * jax.random.normal(k_k, (1,))
+    log_h     = jnp.log(jnp.array(max(h0, eps)))     + 0.01 * jax.random.normal(k_h, (1,))
+    log_power = jnp.log(jnp.array(max(p0, eps)))     + 0.01 * jax.random.normal(k_p, (1,))
+
+    pinn_params = {
+        "nn": nn_params,
+        "log_alpha": log_alpha,
+        "log_k": log_k,
+        "log_h": log_h,
+        "log_power": log_power,
+    }
 
     #######################################################################
     # Oppgave 5.1: Slutt
